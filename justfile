@@ -31,3 +31,7 @@ test *args:
 # Сервер Prefect, http://127.0.0.1:4200
 prefect:
     uv run prefect server start --host 127.0.0.1 --port 4200
+
+# Средняя масса по видам, например: just summary --dataset файл.csv
+summary *args:
+    uv run python -m penguins.flows.summary "$@"
