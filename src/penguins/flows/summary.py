@@ -9,7 +9,7 @@ from prefect import flow, task, unmapped
 from prefect.artifacts import create_table_artifact
 from prefect.cache_policies import INPUTS, TASK_SOURCE
 
-from penguins.flows.tasks import load_dataset
+from penguins.flows.tasks import load_totals
 from penguins.ml.data import DATASET
 
 
@@ -19,22 +19,18 @@ from penguins.ml.data import DATASET
     cache_expiration=timedelta(days=1),
     persist_result=True,
 )
-def average_mass(data: pd.DataFrame, species: str) -> int:
+def average_mass(totals: pd.DataFrame, species: str) -> int:
     """Считает среднюю массу одного вида в граммах."""
-    rows = data[data["species"] == species]
-    return round(float(rows["body_mass_g"].mean()))
+    masses = totals["sum"] / totals["count"]
+    return round(float(masses[species]))
 
 
 @flow(name="summary", log_prints=True)
 def summary(dataset: Path = DATASET) -> dict[str, int]:
     """Считает среднюю массу каждого вида."""
-    data = load_dataset(dataset)
-    species = sorted(data["species"].unique())  # уникальные виды, отсортированные
-    # unmapped(data) — оборачивает data, чтобы
-    # она не разбивалась по элементам при .map(), а передавалась целиком в каждый вызов;
-    masses = average_mass.map(
-        unmapped(data), species
-    ).result()  # считаем среднюю массу по видам
+    totals = load_totals(dataset)
+    species = list(totals.index)
+    masses = average_mass.map(unmapped(totals), species).result()
 
     result = dict(zip(species, masses, strict=True))  # сопоставляем вид -> масса
     print("Средняя масса:", result)  # выводим результат в консоль

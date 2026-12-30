@@ -9,14 +9,11 @@ from penguins.flows.summary import average_mass, summary
 
 
 def test_average_mass_uses_only_one_species() -> None:
-    data = pd.DataFrame(
-        {
-            "species": ["Adelie", "Adelie", "Gentoo"],
-            "body_mass_g": [3000.0, 4000.0, 9000.0],
-        }
+    totals = pd.DataFrame(
+        {"sum": [7000.0, 9000.0], "count": [2, 1]}, index=["Adelie", "Gentoo"]
     )
 
-    assert average_mass.fn(data, "Adelie") == 3500
+    assert average_mass.fn(totals, "Adelie") == 3500
 
 
 @pytest.mark.usefixtures("prefect_server")

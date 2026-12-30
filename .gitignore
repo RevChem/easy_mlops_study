@@ -18,3 +18,7 @@ wheels/
 .pytest_cache/
 .coverage
 .ipynb_checkpoints/
+
+# Подготовленные датасеты и большие файлы
+data/prepared*/
+data/big*
