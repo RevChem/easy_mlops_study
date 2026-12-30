@@ -11,6 +11,7 @@ dependencies = [
     "pandas<3",
     "prefect>=3",
     "scikit-learn>=1.10",
+    "structlog>=26.1.0",
 ]
 
 [build-system]
@@ -60,3 +61,6 @@ warn_unused_ignores = true
 [[tool.mypy.overrides]]
 module = ["sklearn.*"]
 ignore_missing_imports = true
+
+[tool.prefect.logging]
+extra_loggers = "penguins"
