@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]  # При push в ветку main
+  pull_request:  # При любом pull_request
+
+permissions:
+  contents: read  # Только чтение репозитория
+
+concurrency:  # Новый push в тот же PR отменяет прежний запуск
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15  # Максимум 15 минут на job, потом принудительная отмена
+    steps:
+      - uses: actions/checkout@v7    # Клонирование репозитория в runner
+      - uses: astral-sh/setup-uv@v7  # Установка uv (менеджера пакетов Python)
+        with:                        # Параметры для setup-действия
+          enable-cache: true         # Параметр: включить кэш
+      - run: uv sync --locked        # Ниже лишь отдельные независимые шаги
+      - run: uv run ruff check . --output-format=github
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+      - run: uv run pytest

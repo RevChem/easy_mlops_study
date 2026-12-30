@@ -1,0 +1,18 @@
+version: 2  # версия схемы конфига Dependabot
+
+updates:  # список правил обновления зависимостей
+  - package-ecosystem: uv  # Python-зависимости через uv
+    directory: /  # где искать pyproject.toml и uv.lock (корень репозитория)
+    schedule:  # расписание проверок
+      interval: monthly  # раз в месяц
+    groups:  # объединять обновления в один PR
+      minor-and-patch:  # имя группы, попадёт в название PR
+        update-types: ["minor", "patch"]  # только небольшие версии
+    ignore:  # чего не предлагать
+      - dependency-name: "pandas*"  # pandas и pandas-stubs
+        update-types: ["version-update:semver-major"]  # новую большую версию
+
+  - package-ecosystem: github-actions  # версии actions в workflow
+    directory: /  # корень репозитория
+    schedule:  # расписание проверок
+      interval: monthly  # раз в месяц
