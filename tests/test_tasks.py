@@ -7,19 +7,19 @@ import pandas as pd
 import pytest
 from structlog.testing import capture_logs
 
-from penguins.flows.tasks import load_dataset
+from penguins.flows.tasks import load_totals
 from penguins.ml.data import DATASET
 
-FAST = load_dataset.with_options(retry_delay_seconds=0)
+FAST = load_totals.with_options(retry_delay_seconds=0)
 
 
-def test_load_dataset_writes_log() -> None:
+def test_load_totals_writes_log() -> None:
     with capture_logs() as logs:
-        load_dataset.fn(DATASET)
+        load_totals.fn(DATASET)
 
     assert logs == [
         {
-            "event": "dataset_loaded",
+            "event": "dataset_read",
             "log_level": "info",
             "path": str(DATASET),
             "rows": 344,
@@ -29,18 +29,19 @@ def test_load_dataset_writes_log() -> None:
 
 @pytest.mark.usefixtures("prefect_server")
 def test_temporary_error_is_retried(monkeypatch: pytest.MonkeyPatch) -> None:
-    load = Mock(side_effect=[ConnectionError("нет сети"), pd.DataFrame({"a": [1]})])
-    monkeypatch.setattr("penguins.flows.tasks.load_data", load)
+    chunk = pd.DataFrame({"species": ["Gentoo"], "body_mass_g": [5000.0]})
+    read = Mock(side_effect=[ConnectionError("нет сети"), [chunk]])
+    monkeypatch.setattr("penguins.flows.tasks.read_chunks", read)
 
     assert len(FAST(DATASET)) == 1
-    assert load.call_count == 2
+    assert read.call_count == 2
 
 
 @pytest.mark.usefixtures("prefect_server")
 def test_permanent_error_is_not_retried(monkeypatch: pytest.MonkeyPatch) -> None:
-    load = Mock(side_effect=FileNotFoundError("nope.csv"))
-    monkeypatch.setattr("penguins.flows.tasks.load_data", load)
+    read = Mock(side_effect=FileNotFoundError("nope.csv"))
+    monkeypatch.setattr("penguins.flows.tasks.read_chunks", read)
 
     with pytest.raises(FileNotFoundError):
         FAST(Path("nope.csv"))
-    assert load.call_count == 1
+    assert read.call_count == 1

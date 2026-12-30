@@ -35,3 +35,8 @@ prefect:
 # Средняя масса по видам, например: just summary --dataset файл.csv
 summary *args:
     uv run python -m penguins.flows.summary "$@"
+
+# Подготовить датасет, например: just prepare data/big.csv data/prepared-big --parts 100
+prepare *args:
+    uv run python -m penguins.ml.dataset "$@"
+    

@@ -9,7 +9,7 @@ from prefect import task
 from prefect.client.schemas.objects import State
 from prefect.tasks import exponential_backoff
 
-from penguins.ml.data import load_data
+from penguins.ml.data import read_chunks
 
 # Именованный логгер для модуля penguins.flows.tasks
 log = structlog.get_logger("penguins.flows.tasks")
@@ -28,10 +28,14 @@ def is_temporary(_task: Any, _task_run: Any, state: State) -> bool:
     retry_delay_seconds=exponential_backoff(backoff_factor=2),
     retry_jitter_factor=0.5,
     retry_condition_fn=is_temporary,
-    timeout_seconds=60,
+    timeout_seconds=3600,
 )
-def load_dataset(path: Path) -> pd.DataFrame:
-    """Загружает данные, при временном сбое пробует ещё три раза."""
-    data = load_data(path)
-    log.info("dataset_loaded", path=str(path), rows=len(data))
-    return data
+def load_totals(path: Path) -> pd.DataFrame:
+    """Складывает массу по видам, читая файл кусками."""
+    totals: list[pd.DataFrame] = []
+    rows = 0
+    for chunk in read_chunks(path):
+        totals.append(chunk.groupby("species")["body_mass_g"].agg(["sum", "count"]))
+        rows += len(chunk)
+    log.info("dataset_read", path=str(path), rows=rows)
+    return pd.concat(totals).groupby(level=0).sum()

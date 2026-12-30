@@ -10,6 +10,7 @@ requires-python = ">=3.12"
 dependencies = [
     "pandas<3",
     "prefect>=3",
+    "pyarrow<27",
     "scikit-learn>=1.10",
     "structlog>=26.1.0",
 ]
@@ -20,6 +21,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "ipykernel>=7.4.0",
     "mypy>=2.5.0",
     "pandas-stubs<3",
     "prek>=0.6.2",
@@ -60,6 +62,10 @@ warn_unused_ignores = true
 
 [[tool.mypy.overrides]]
 module = ["sklearn.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["pyarrow.*", "sklearn.*"]
 ignore_missing_imports = true
 
 [tool.prefect.logging]
