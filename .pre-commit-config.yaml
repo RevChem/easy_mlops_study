@@ -1,0 +1,36 @@
+repos:  # список репозиториев с хуками pre-commit
+  - repo: https://github.com/pre-commit/pre-commit-hooks  # официальный репозиторий стандартных хуков
+    rev: v6.0.0  # версия (тег) репозитория хуков
+    hooks:  # список хуков из этого репозитория
+      - id: trailing-whitespace  # удаляет пробелы в конце строк
+      - id: end-of-file-fixer  # гарантирует перевод строки в конце файла
+      - id: check-yaml  # проверяет синтаксис YAML-файлов
+      - id: check-toml  # проверяет синтаксис TOML-файлов
+      - id: check-added-large-files  # запрещает коммит слишком больших файлов
+        args: ["--maxkb=1024"]  # порог размера файла — 1024 КБ
+      - id: detect-private-key  # ищет приватные ключи в файлах
+
+  - repo: local  # локальные хуки, определённые прямо в этом файле
+    hooks:  # список локальных хуков
+      - id: uv-lock  # проверка актуальности uv.lock
+        name: uv lock  # отображаемое имя хука
+        entry: uv lock --check  # команда, которая выполняется хуком
+        language: system  # использовать системное окружение, а не изолированное
+        files: ^(pyproject\.toml|uv\.lock)$  # запускать только при изменении этих файлов
+        pass_filenames: false  # не передавать имена файлов в команду
+      - id: ruff-check  # линтер ruff с автоисправлением
+        name: ruff check  # отображаемое имя хука
+        entry: uv run --frozen ruff check --fix  # запуск ruff через uv без обновления зависимостей
+        language: system  # использовать системное окружение
+        types_or: [python, pyi, jupyter]  # применять к Python, stub-файлам и ноутбукам
+      - id: ruff-format  # форматирование кода через ruff
+        name: ruff format  # отображаемое имя хука
+        entry: uv run --frozen ruff format  # запуск форматтера ruff через uv
+        language: system  # использовать системное окружение
+        types_or: [python, pyi, jupyter]  # применять к Python, stub-файлам и ноутбукам
+      - id: mypy  # статическая проверка типов
+        name: mypy  # отображаемое имя хука
+        entry: uv run --frozen mypy  # запуск mypy через uv без обновления зависимостей
+        language: system  # использовать системное окружение
+        types: [python]  # применять только к Python-файлам
+        pass_filenames: false  # не передавать имена файлов (mypy берёт их из конфига)

@@ -1,0 +1,20 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Настройки и секреты этого компьютера
+.env
+
+# Кеши инструментов
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.coverage
+.ipynb_checkpoints/
