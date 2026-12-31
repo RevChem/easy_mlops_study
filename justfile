@@ -40,3 +40,6 @@ summary *args:
 prepare *args:
     uv run python -m penguins.ml.dataset "$@"
     
+# Обучить сеть один раз, без серверов
+train-local:
+    uv run python -m penguins.ml.training
